@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>makaylasdiary</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Inter:wght@400;600;800&family=Pacifico&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --red:#9b1c31;       /* dark red */
+      --pink:#ffb6c1;      /* light pink */
+      --cream:#FFFFE7;     /* creamy */
+      --brown:#5c3a2e;     /* chocolate brown */
+      --green:#114b2b;     /* dark forest green */
+      --ink:#2b221e;
+      --bg: #fffaf3;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;}
+    body{
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--ink);
+      background: radial-gradient(1200px 800px at 10% -10%, #ffe4ec 0%, transparent 60%),
+                  radial-gradient(1200px 800px at 110% 10%, #f4ffe4 0%, transparent 60%),
+                  var(--bg);
+      line-height:1.5;
+    }
+    /* Header */
+    header{
+      position: sticky; top: 0; z-index: 50;
+      background: linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.6));
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #ecd9d9;
+    }
+    .container{max-width: 1100px; margin: 0 auto; padding: 16px;}
+    .brand{display:flex; align-items:center; gap:14px}
+    .logo{
+      width:42px; height:42px; border-radius:50%; background: var(--pink);
+      display:grid; place-items:center; color: var(--red); font-weight:800; box-shadow:0 8px 20px rgba(0,0,0,.08);
+      animation: pop 900ms ease both;
+    }
+    @keyframes pop{0%{transform:scale(.8); opacity:0} 100%{transform:scale(1); opacity:1}}
+    .title{font-family: Pacifico, cursive; font-size: 28px; color: var(--red); letter-spacing:.5px}
+    .subtitle{font-size:12px; color:#6a5451}
+
+    /* Tabs */
+    .tabs{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+    .tab{
+      --tw: rgba(0,0,0,.08);
+      padding:10px 14px; background: white; border:1px solid #ecd9d9; border-radius:999px; cursor:pointer;
+      color: var(--brown); font-weight:600; transition: transform .05s ease, box-shadow .2s ease;
+      box-shadow:0 1px 0 rgba(0,0,0,.06);
+    }
+    .tab:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    .tab:active{transform:translateY(1px)}
+    .tab.active{background: var(--red); border-color: var(--red); color:white}
+
+    /* Cards / sections */
+    .section{display:none; padding: 20px 0 80px}
+    .section.active{display:block}
+    .grid{display:grid; gap:16px}
+    .grid.cols-3{grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));}
+
+    .card{background:white; border:1px solid #ecd9d9; border-radius:22px; padding:16px; box-shadow:0 10px 30px rgba(0,0,0,.05)}
+    .card h3{margin:0 0 8px; font-family:Gloock, serif; color: var(--brown)}
+
+    button.primary{
+      background: linear-gradient(180deg, var(--red), #7d1728);
+      color:white; border:none; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer;
+      box-shadow: 0 12px 30px rgba(155,28,49,.25);
+    }
+    button.ghost{background:transparent; border:1px solid #e5caca; padding:10px 14px; border-radius:12px; font-weight:600; color: var(--brown); cursor:pointer}
+    button.danger{background: linear-gradient(180deg, #68201f, #4f0d0d); color:white; border:none; padding:10px 14px; border-radius:12px; font-weight:700; cursor:pointer}
+
+    input, textarea, select{
+      width:100%; border:1px solid #ecd9d9; background:#fff; padding:10px 12px; border-radius:12px; font:inherit; color:var(--ink);
+    }
+    textarea{min-height:120px}
+    label{font-size:12px; font-weight:700; color:#6d5a55}
+    .row{display:grid; gap:12px; grid-template-columns:1fr 1fr}
+
+    /* Fun details */
+    .floaters{position:fixed; inset:0; pointer-events:none; z-index:0}
+    .floater{position:absolute; font-size:18px; opacity:.18; animation: floaty 12s linear infinite;}
+    @keyframes floaty{0%{transform:translateY(0)} 100%{transform:translateY(-120vh)}}
+
+    /* Photo grid */
+    .photos{display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:10px}
+    .photos figure{margin:0; position:relative}
+    .photos img{width:100%; height:180px; object-fit:cover; border-radius:16px; box-shadow:0 10px 20px rgba(0,0,0,.08)}
+    .photos .x{position:absolute; top:6px; right:6px; background:rgba(0,0,0,.6); color:#fff; border:none; border-radius:999px; width:28px; height:28px; cursor:pointer}
+    .hint{font-size:12px; color:#7a6a66}
+
+    /* Secret gate */
+    .gate{display:grid; gap:12px; max-width:420px}
+    .badge{display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border-radius:999px; border:1px dashed #e2bcbc; color:#7a6a66; background: #fff}
+
+    footer{position:fixed; left:0; right:0; bottom:0; padding:10px; display:flex; justify-content:center; z-index:40}
+    .foot{
+      background:white; border:1px solid #ecd9d9; border-radius:999px; padding:6px 12px; font-size:12px; color:#7a6a66;
+      box-shadow:0 10px 25px rgba(0,0,0,.06)
+    }
+
+    /* Small screens */
+    @media (max-width:640px){ .row{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="floaters" id="floaters"></div>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <div class="logo">♡</div>
+        <div>
+          <div class="title">makaylasdiary</div>
+          <div class="subtitle">cute scrapbook • memories • playlists • lil secrets</div>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs"></nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PHOTO DUMP -->
+    <section class="section" id="photos-section">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Photo dump</h3>
+          <p class="hint">Add pics to your grid. They stay on your device (saved in your browser).</p>
+          <input type="file" id="photo-input" accept="image/*" multiple>
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button class="ghost" id="import-photos">Import saved backup</button>
+            <button class="ghost" id="export-photos">Export backup</button>
+            <button class="danger" id="clear-photos">Clear all</button>
+          </div>
+        </div>
+        <div class="card" style="grid-column:1/-1">
+          <div class="photos" id="photo-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CRUSH DIARY -->
+    <section class="section" id="crush-section">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Crush diary</h3>
+          <div class="row">
+            <div>
+              <label>Initials</label>
+              <input id="crush-initials" placeholder="e.g. J.D." maxlength="8" />
+            </div>
+            <div>
+              <label>Blush meter</label>
+              <input id="crush-blush" type="range" min="0" max="10" value="7" />
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>Entry</label>
+            <textarea id="crush-text" placeholder="omg today we..."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button class="primary" id="crush-save">Save</button>
+            <button class="ghost" id="crush-clear">Clear fields</button>
+          </div>
+          <p class="hint" style="margin-top:8px">Saved entries appear on the right. Only you can see them (stored in your browser).</p>
+        </div>
+        <div class="card" style="grid-column: span 2">
+          <h3>Entries</h3>
+          <div id="crush-list" class="grid cols-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NORMAL DIARY -->
+    <section class="section" id="diary-section">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Diary</h3>
+          <div class="row">
+            <div>
+              <label>Title</label>
+              <input id="diary-title" placeholder="my day in 3 emojis" maxlength="60" />
+            </div>
+            <div>
+              <label>Mood</label>
+              <select id="diary-mood">
+                <option>😊 happy</option>
+                <option>😤 annoyed</option>
+                <option>🥲 tired</option>
+                <option>🤩 excited</option>
+                <option>😶‍🌫️ meh</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:8px">
+            <label>Entry</label>
+            <textarea id="diary-text" placeholder="spill your thoughts..."></textarea>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button class="primary" id="diary-save">Save</button>
+            <button class="ghost" id="diary-clear">Clear fields</button>
+          </div>
+        </div>
+        <div class="card" style="grid-column: span 2">
+          <h3>Entries</h3>
+          <div id="diary-list" class="grid cols-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLAYLISTS -->
+    <section class="section" id="playlist-section">
+      <div class="grid cols-3">
+        <div class="card">
+          <h3>Playlist area</h3>
+          <p class="hint">Paste a Spotify playlist/album link. We'll embed it ✨</p>
+          <input id="playlist-url" placeholder="https://open.spotify.com/playlist/..." />
+          <div style="display:flex; gap:8px; margin-top:10px">
+            <button class="primary" id="playlist-add">Add</button>
+            <button class="ghost" id="playlist-clear">Clear input</button>
+          </div>
+        </div>
+        <div class="card" style="grid-column: span 2">
+          <h3>My playlists</h3>
+          <div id="playlist-list" class="grid cols-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECRET AREA -->
+    <section class="section" id="secret-section">
+      <div id="secret-gate" class="card" style="max-width:620px">
+        <div class="badge">🔒 Private area</div>
+        <h3>Secret submissions & notes</h3>
+        <p class="hint">Enter your password to unlock. Default is <b>forestberries</b> — change it after you get in!</p>
+        <div class="gate">
+          <input id="gate-pass" type="password" placeholder="password" />
+          <button class="primary" id="gate-open">Unlock</button>
+        </div>
+      </div>
+
+      <div id="secret-body" style="display:none">
+        <div class="grid cols-3">
+          <div class="card">
+            <h3>Add a secret note</h3>
+            <input id="secret-title" placeholder="title (optional)" />
+            <textarea id="secret-text" placeholder="type a secret or paste one someone sent you..."></textarea>
+            <div style="display:flex; gap:8px; margin-top:10px">
+              <button class="primary" id="secret-save">Save secret</button>
+              <button class="ghost" id="secret-clear">Clear</button>
+            </div>
+            <hr style="margin:16px 0; border:none; border-top:1px dashed #edd"/>
+            <h4 style="margin:0 0 8px; font-family:Gloock, serif; color:var(--brown)">Password settings</h4>
+            <input id="new-pass" type="password" placeholder="new password" />
+            <div style="display:flex; gap:8px; margin-top:10px">
+              <button class="ghost" id="save-pass">Change password</button>
+              <button class="danger" id="lock">Lock</button>
+            </div>
+            <p class="hint" style="margin-top:8px">This lock is only local and not hacker-proof, but it keeps nosey siblings out 😉</p>
+          </div>
+          <div class="card" style="grid-column: span 2">
+            <h3>My secret stash</h3>
+            <div id="secret-list" class="grid cols-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot">Made with ♥ — your private data stays in <b>your browser</b>. Back up using the Export buttons!</div>
+  </footer>
+
+  <script>
+    /* ---- tiny utils ---- */
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => Array.from(el.querySelectorAll(sel));
+    const fmtDate = (d=new Date()) => d.toLocaleString();
+    const key = (k) => `mk_${k}`;
+
+    const save = (k, v) => localStorage.setItem(key(k), JSON.stringify(v));
+    const load = (k, fallback=[]) => JSON.parse(localStorage.getItem(key(k))||JSON.stringify(fallback));
+
+    /* ---- fun floaters ---- */
+    const floaters = ["❤","✿","★","♡","❀","✧","♥"]; 
+    function makeFloaters(){
+      const wrap = $('#floaters');
+      wrap.innerHTML = '';
+      for(let i=0;i<20;i++){
+        const s = document.createElement('div');
+        s.className='floater';
+        s.textContent = floaters[Math.floor(Math.random()*floaters.length)];
+        s.style.left = Math.round(Math.random()*100)+'%';
+        s.style.bottom = (-10 - Math.random()*90)+'vh';
+        s.style.animationDelay = (Math.random()*12)+'s';
+        wrap.appendChild(s);
+      }
+    }
+    makeFloaters();
+
+    /* ---- tabs ---- */
+    const sections = [
+      {id:'photos', label:'📸 Photo dump'},
+      {id:'crush', label:'💘 Crush diary'},
+      {id:'diary', label:'📔 Diary'},
+      {id:'playlist', label:'🎧 Playlists'},
+      {id:'secret', label:'🗝️ Secret'}
+    ];
+    const tabsEl = $('#tabs');
+    sections.forEach((s, idx)=>{
+      const b = document.createElement('button');
+      b.className='tab'+(idx===0?' active':'');
+      b.textContent=s.label;
+      b.addEventListener('click', ()=> activate(s.id));
+      tabsEl.appendChild(b);
+    });
+    function activate(id){
+      $$('.tab', tabsEl).forEach((t,i)=> t.classList.toggle('active', sections[i].id===id));
+      $$('.section').forEach(sec => sec.classList.remove('active'));
+      $('#'+id+'-section').classList.add('active');
+      location.hash = id;
+    }
+    // initial
+    activate(location.hash.replace('#','') || 'photos');
+
+    /* ---- photos ---- */
+    const photoInput = $('#photo-input');
+    const photoGrid = $('#photo-grid');
+    function renderPhotos(){
+      const arr = load('photos');
+      photoGrid.innerHTML = arr.map((src, i)=>`
+        <figure>
+          <img src="${src}" alt="photo ${i+1}"/>
+          <button class="x" title="delete" data-idx="${i}">×</button>
+        </figure>
+      `).join('');
+      $$('.x', photoGrid).forEach(btn=> btn.onclick = () => { const a=load('photos'); a.splice(+btn.dataset.idx,1); save('photos', a); renderPhotos(); });
+    }
+    renderPhotos();
+
+    photoInput.addEventListener('change', async (e)=>{
+      const files = Array.from(e.target.files||[]);
+      for(const f of files){
+        const dataUrl = await fileToDataURL(f);
+        const arr = load('photos'); arr.unshift(dataUrl); save('photos', arr);
+      }
+      photoInput.value='';
+      renderPhotos();
+    });
+    function fileToDataURL(file){
+      return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file); });
+    }
+    $('#clear-photos').onclick = ()=>{ if(confirm('Delete ALL photos?')){ save('photos', []); renderPhotos(); }}
+    $('#export-photos').onclick = ()=> downloadJSON(load('photos'), 'photos-backup.json');
+    $('#import-photos').onclick = async ()=>{
+      const picker = document.createElement('input'); picker.type='file'; picker.accept='application/json';
+      picker.onchange = async ()=>{
+        const f = picker.files[0]; const txt = await f.text();
+        try{ const arr = JSON.parse(txt); if(Array.isArray(arr)){ save('photos', arr); renderPhotos(); alert('Imported!'); } }
+        catch(err){ alert('Invalid file'); }
+      }; picker.click();
+    }
+
+    function downloadJSON(obj, name){
+      const blob = new Blob([JSON.stringify(obj)], {type:'application/json'});
+      const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 500);
+    }
+
+    /* ---- crush diary ---- */
+    function renderCrush(){
+      const list = $('#crush-list');
+      const items = load('crush');
+      list.innerHTML = items.map((it, i)=>{
+        const hearts = '❤'.repeat(Math.max(1, +it.blush||0));
+        return `
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; align-items:baseline">
+            <h4 style="margin:0; font-family:Gloock,serif">${(it.initials||'??').toUpperCase()} <small style="font-weight:normal; color:#9a8680">${new Date(it.date).toLocaleString()}</small></h4>
+            <div aria-label="blush level">${hearts}</div>
+          </div>
+          <p style="white-space:pre-wrap; margin-top:6px">${escapeHTML(it.text)}</p>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button class="ghost" data-edit="${i}">Edit</button>
+            <button class="danger" data-del="${i}">Delete</button>
+          </div>
+        </article>`;
+      }).join('');
+      $$('[data-del]', list).forEach(b=> b.onclick=()=>{ const arr=load('crush'); arr.splice(+b.dataset.del,1); save('crush',arr); renderCrush(); });
+      $$('[data-edit]', list).forEach(b=> b.onclick=()=>{
+        const it = load('crush')[+b.dataset.edit];
+        $('#crush-initials').value = it.initials;
+        $('#crush-blush').value = it.blush;
+        $('#crush-text').value = it.text;
+        // remove and re-add on save
+        const arr=load('crush'); arr.splice(+b.dataset.edit,1); save('crush',arr); renderCrush();
+        activate('crush');
+      });
+    }
+    renderCrush();
+
+    $('#crush-save').onclick = ()=>{
+      const it = { initials: $('#crush-initials').value.trim(), blush: $('#crush-blush').value, text: $('#crush-text').value.trim(), date: Date.now() };
+      if(!it.text){ alert('Write something first ♡'); return }
+      const arr = load('crush'); arr.unshift(it); save('crush', arr); 
+      $('#crush-initials').value=''; $('#crush-text').value='';
+      renderCrush();
+    }
+    $('#crush-clear').onclick = ()=>{ $('#crush-initials').value=''; $('#crush-text').value=''; $('#crush-blush').value=7 }
+
+    /* ---- diary ---- */
+    function renderDiary(){
+      const list = $('#diary-list');
+      const items = load('diary');
+      list.innerHTML = items.map((it, i)=>`
+        <article class="card">
+          <h4 style="margin:0; font-family:Gloock,serif">${escapeHTML(it.title||'untitled')} <small style="font-weight:normal; color:#9a8680">${escapeHTML(it.mood||'')}</small></h4>
+          <div class="hint">${new Date(it.date).toLocaleString()}</div>
+          <p style="white-space:pre-wrap; margin-top:6px">${escapeHTML(it.text)}</p>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button class="ghost" data-edit="${i}">Edit</button>
+            <button class="danger" data-del="${i}">Delete</button>
+          </div>
+        </article>`).join('');
+      $$('[data-del]', list).forEach(b=> b.onclick=()=>{ const arr=load('diary'); arr.splice(+b.dataset.del,1); save('diary',arr); renderDiary(); });
+      $$('[data-edit]', list).forEach(b=> b.onclick=()=>{
+        const it = load('diary')[+b.dataset.edit];
+        $('#diary-title').value = it.title; $('#diary-mood').value = it.mood; $('#diary-text').value = it.text;
+        const arr=load('diary'); arr.splice(+b.dataset.edit,1); save('diary',arr); renderDiary();
+        activate('diary');
+      });
+    }
+    renderDiary();
+
+    $('#diary-save').onclick = ()=>{
+      const it = { title: $('#diary-title').value.trim(), mood: $('#diary-mood').value, text: $('#diary-text').value.trim(), date: Date.now() };
+      if(!it.text){ alert('Write something first ♡'); return }
+      const arr = load('diary'); arr.unshift(it); save('diary', arr);
+      $('#diary-title').value=''; $('#diary-text').value='';
+      renderDiary();
+    }
+    $('#diary-clear').onclick = ()=>{ $('#diary-title').value=''; $('#diary-text').value=''; $('#diary-mood').selectedIndex=0 }
+
+    /* ---- playlists ---- */
+    function toSpotifyEmbed(url){
+      try{
+        const u = new URL(url);
+        // convert open.spotify.com/playlist/ID to /embed/playlist/ID
+        const parts = u.pathname.split('/').filter(Boolean);
+        const type = parts[0]; const id = parts[1];
+        if(u.hostname.includes('spotify.com') && id){
+          return `https://open.spotify.com/embed/${type}/${id}`;
+        }
+      }catch(e){}
+      return null;
+    }
+
+    function renderPlaylists(){
+      const list = $('#playlist-list');
+      const items = load('playlists');
+      list.innerHTML = items.map((src,i)=>`
+        <article class="card">
+          <iframe style="border-radius:12px" src="${src}" width="100%" height="352" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button class="danger" data-del="${i}">Remove</button>
+          </div>
+        </article>
+      `).join('');
+      $$('[data-del]', list).forEach(b=> b.onclick=()=>{ const arr=load('playlists'); arr.splice(+b.dataset.del,1); save('playlists',arr); renderPlaylists(); });
+    }
+    renderPlaylists();
+
+    $('#playlist-add').onclick = ()=>{
+      const raw = $('#playlist-url').value.trim();
+      const embed = toSpotifyEmbed(raw);
+      if(!embed){ alert('Paste a valid Spotify link'); return }
+      const arr = load('playlists'); arr.unshift(embed); save('playlists', arr); $('#playlist-url').value=''; renderPlaylists();
+    }
+    $('#playlist-clear').onclick = ()=> $('#playlist-url').value='';
+
+    /* ---- secret area (simple local lock) ---- */
+    function getPass(){ return localStorage.getItem(key('pass')) || 'forestberries'; }
+
+    $('#gate-open').onclick = ()=>{
+      const v = $('#gate-pass').value;
+      if(v === getPass()) openSecret(); else alert('Nope! Wrong password.');
+    }
+    $('#save-pass').onclick = ()=>{
+      const v = $('#new-pass').value.trim(); if(v.length < 4){ alert('Make it at least 4 characters'); return }
+      localStorage.setItem(key('pass'), v); alert('Password updated!'); $('#new-pass').value='';
+    }
+    $('#lock').onclick = ()=>{ sessionStorage.removeItem(key('unlocked')); showGate(); }
+
+    function openSecret(){ sessionStorage.setItem(key('unlocked'), '1'); showSecret(); }
+    function showGate(){ $('#secret-gate').style.display='block'; $('#secret-body').style.display='none'; }
+    function showSecret(){ $('#secret-gate').style.display='none'; $('#secret-body').style.display='block'; renderSecrets(); }
+
+    if(sessionStorage.getItem(key('unlocked'))==='1') showSecret(); else showGate();
+
+    function renderSecrets(){
+      const list = $('#secret-list');
+      const items = load('secrets');
+      list.innerHTML = items.map((it, i)=>`
+        <article class="card">
+          <h4 style="margin:0; font-family:Gloock,serif">${escapeHTML(it.title||'secret')} <small style="font-weight:normal; color:#9a8680">${new Date(it.date).toLocaleString()}</small></h4>
+          <p style="white-space:pre-wrap; margin-top:6px">${escapeHTML(it.text)}</p>
+          <div style="display:flex; gap:8px; margin-top:8px">
+            <button class="ghost" data-edit="${i}">Edit</button>
+            <button class="danger" data-del="${i}">Delete</button>
+          </div>
+        </article>`).join('');
+      $$('[data-del]', list).forEach(b=> b.onclick=()=>{ const arr=load('secrets'); arr.splice(+b.dataset.del,1); save('secrets',arr); renderSecrets(); });
+      $$('[data-edit]', list).forEach(b=> b.onclick=()=>{
+        const it = load('secrets')[+b.dataset.edit];
+        $('#secret-title').value = it.title; $('#secret-text').value = it.text;
+        const arr=load('secrets'); arr.splice(+b.dataset.edit,1); save('secrets',arr); renderSecrets();
+        activate('secret');
+      });
+    }
+
+    $('#secret-save').onclick = ()=>{
+      const it = { title: $('#secret-title').value.trim(), text: $('#secret-text').value.trim(), date: Date.now() };
+      if(!it.text){ alert('Type a secret first'); return }
+      const arr = load('secrets'); arr.unshift(it); save('secrets', arr); $('#secret-title').value=''; $('#secret-text').value=''; renderSecrets();
+    }
+    $('#secret-clear').onclick = ()=>{ $('#secret-title').value=''; $('#secret-text').value=''; }
+
+    /* ---- helpers ---- */
+    function escapeHTML(str=''){
+      return str.replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+    }
+
+    // deep link support
+    window.addEventListener('hashchange', ()=> activate(location.hash.replace('#','')||'photos'));
+  </script>
+</body>
+</html>
